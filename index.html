@@ -192,7 +192,7 @@
     }
 
     .welcome-sub {
-      font-size: clamp(10.3px, 2.25vw, 12.8px);
+      font-size: clamp(9px, 2.3vw, 12px);
       font-style: italic;
       font-weight: 500;
       letter-spacing: 0.15px;
@@ -468,7 +468,7 @@
       color: #FEF2F2;
     }
 
-    /* Period Selector Bar */
+    /* Period Selector Bar (Pola Senin s/d Ahad Otomatis, Bisa Geser Pekan via Kalender / Tombol) */
     .period-bar {
       background: rgba(255, 255, 255, 0.16);
       backdrop-filter: blur(8px);
@@ -493,10 +493,30 @@
 
     .period-inputs {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      grid-template-columns: 30px minmax(0, 1fr) auto minmax(0, 1fr) 30px;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       min-width: 0;
+    }
+
+    .week-nav-btn {
+      height: 31px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.22);
+      color: var(--white);
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, transform 0.12s;
+    }
+
+    .week-nav-btn:active {
+      transform: scale(0.92);
+      background: rgba(255, 255, 255, 0.35);
     }
 
     .period-inputs input[type="date"] {
@@ -511,6 +531,7 @@
       font-size: 11px;
       font-weight: 700;
       color: var(--blue-deep);
+      cursor: pointer;
     }
 
     /* ================= MAIN CONTENT ================= */
@@ -983,6 +1004,10 @@
       .div-name {
         font-size: 10px;
       }
+      .period-inputs {
+        grid-template-columns: 26px minmax(0, 1fr) auto minmax(0, 1fr) 26px;
+        gap: 4px;
+      }
       .period-inputs input[type="date"] {
         font-size: 10px;
         padding: 6px 4px;
@@ -1054,13 +1079,15 @@
 
       <div class="period-bar">
         <div class="period-label">
-          <span>📅 Rentang Tanggal Laporan</span>
+          <span>📅 Rentang Pekan (Senin – Ahad)</span>
           <span id="sync-status" style="color: #FEF08A; font-weight: 700;">● Siap</span>
         </div>
         <div class="period-inputs">
-          <input type="date" id="date-start" onchange="handleDateChange()">
+          <button type="button" class="week-nav-btn" title="Pekan Sebelumnya" onclick="shiftWeek(-7)">‹</button>
+          <input type="date" id="date-start" onchange="handleDateChange('start')">
           <span style="color: #FEF9C3; font-weight: bold; font-size: 11px;">s/d</span>
-          <input type="date" id="date-end" onchange="handleDateChange()">
+          <input type="date" id="date-end" onchange="handleDateChange('end')">
+          <button type="button" class="week-nav-btn" title="Pekan Berikutnya" onclick="shiftWeek(7)">›</button>
         </div>
       </div>
     </header>
@@ -1144,8 +1171,8 @@
   </div>
 
   <script>
-    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw9ZWhkbQ2eSmXz4qvSGSQuyHAnRcr0cW3ymcOXVIUq07MIeir1MK9l-8qlOe3W49c0/exec"; 
-    
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwip7rT44KShMcoAvtcAn-iSRbvY-OEdCQ-SXgolaGNlH9uvowiGBsxRSooJWtZ5Ati/exec";
+
     // PIN Pengurus Divisi (untuk masuk dan isi laporan divisi)
     const ACCESS_PIN = "271126";
 
@@ -1215,6 +1242,139 @@
       return "📌";
     }
 
+    function toLocalDateInputValue(dateObj) {
+      const year = dateObj.getFullYear();
+      const month = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const day = String(dateObj.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function parseLocalDateInput(val) {
+      const [y, m, d] = val.split("-").map(Number);
+      return new Date(y, (m || 1) - 1, d || 1);
+    }
+
+    // Mengunci susunan tanggal menjadi Senin s/d Ahad dari tanggal referensi mana pun
+    function snapWeekFromDate(baseDate) {
+      const dayOfWeek = baseDate.getDay(); // 0 = Ahad/Minggu, 1 = Senin, ..., 6 = Sabtu
+      const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      const monday = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + diffToMonday);
+      const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+
+      document.getElementById("date-start").value = toLocalDateInputValue(monday);
+      document.getElementById("date-end").value = toLocalDateInputValue(sunday);
+    }
+
+    function setDefaultDates() {
+      snapWeekFromDate(new Date());
+    }
+
+    function handleDateChange(source) {
+      const startEl = document.getElementById("date-start");
+      const endEl = document.getElementById("date-end");
+      const pickedVal = source === "end" ? endEl.value : startEl.value;
+      if (!pickedVal) return;
+
+      snapWeekFromDate(parseLocalDateInput(pickedVal));
+      loadLocalCache();
+      renderDivisionGrid();
+      syncFromCloud();
+    }
+
+    function shiftWeek(daysOffset) {
+      const startEl = document.getElementById("date-start");
+      const base = startEl.value ? parseLocalDateInput(startEl.value) : new Date();
+      const shifted = new Date(base.getFullYear(), base.getMonth(), base.getDate() + daysOffset);
+      snapWeekFromDate(shifted);
+      loadLocalCache();
+      renderDivisionGrid();
+      syncFromCloud();
+    }
+
+    function formatPeriodeIndo() {
+      const startVal = document.getElementById("date-start").value;
+      const endVal = document.getElementById("date-end").value;
+      if (!startVal || !endVal) return "Periode Belum Diatur";
+
+      const bulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      const [y1, m1, t1] = startVal.split("-").map(Number);
+      const [y2, m2, t2] = endVal.split("-").map(Number);
+
+      const bln1 = bulan[(m1 || 1) - 1] || "";
+      const bln2 = bulan[(m2 || 1) - 1] || "";
+
+      if (bln1 === bln2 && y1 === y2) {
+        return `${t1}–${t2} ${bln2} ${y2}`;
+      } else if (y1 === y2) {
+        return `${t1} ${bln1} – ${t2} ${bln2} ${y2}`;
+      } else {
+        return `${t1} ${bln1} ${y1} – ${t2} ${bln2} ${y2}`;
+      }
+    }
+
+    function hasMeaningfulReport(entry) {
+      if (!entry || typeof entry !== "object") return false;
+      return Object.values(entry).some((val) => {
+        if (Array.isArray(val)) return val.length > 0;
+        if (typeof val === "number") return val !== 0;
+        if (typeof val === "string") return val.trim().length > 0;
+        return false;
+      });
+    }
+
+    function mergeDivisionsList(cloudDivs, localDivs) {
+      const baseList = Array.isArray(cloudDivs) && cloudDivs.length > 0
+        ? cloudDivs
+        : (Array.isArray(localDivs) && localDivs.length > 0 ? localDivs : [...DEFAULT_DIVISIONS[state.role]]);
+
+      const merged = [];
+      const seenIds = new Set();
+
+      baseList.forEach((d, idx) => {
+        if (!d || !d.id) return;
+        const cleanId = String(d.id);
+        if (!seenIds.has(cleanId)) {
+          seenIds.add(cleanId);
+          merged.push({
+            id: cleanId,
+            name: String(d.name || cleanId).toUpperCase(),
+            type: d.type || "standard",
+            order: d.order || idx + 1
+          });
+        }
+      });
+
+      (Array.isArray(localDivs) ? localDivs : []).forEach((d, idx) => {
+        if (!d || !d.id) return;
+        const cleanId = String(d.id);
+        if (!seenIds.has(cleanId)) {
+          seenIds.add(cleanId);
+          merged.push({
+            id: cleanId,
+            name: String(d.name || cleanId).toUpperCase(),
+            type: d.type || "standard",
+            order: d.order || merged.length + idx + 1
+          });
+        }
+      });
+
+      return merged;
+    }
+
+    function mergeReportsMap(cloudReports, localReports) {
+      const merged = { ...(localReports || {}) };
+      if (cloudReports && typeof cloudReports === "object") {
+        Object.entries(cloudReports).forEach(([divId, cloudEntry]) => {
+          if (hasMeaningfulReport(cloudEntry)) {
+            merged[divId] = cloudEntry;
+          } else if (!hasMeaningfulReport(merged[divId])) {
+            merged[divId] = cloudEntry;
+          }
+        });
+      }
+      return merged;
+    }
+
     window.onload = () => {
       initPhotoMarquee();
       selectRole(state.role);
@@ -1224,51 +1384,6 @@
         loadDashboard();
       }
     };
-
-    function setDefaultDates() {
-      const today = new Date();
-      const dayOfWeek = today.getDay();
-      const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-      const monday = new Date(today);
-      monday.setDate(today.getDate() + diffToMonday);
-      const sunday = new Date(monday);
-      sunday.setDate(monday.getDate() + 6);
-
-      document.getElementById("date-start").value = monday.toISOString().split("T")[0];
-      document.getElementById("date-end").value = sunday.toISOString().split("T")[0];
-    }
-
-    function formatPeriodeIndo() {
-      const startVal = document.getElementById("date-start").value;
-      const endVal = document.getElementById("date-end").value;
-      if (!startVal || !endVal) return "Periode Belum Diatur";
-
-      const bulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-      const d1 = new Date(startVal);
-      const d2 = new Date(endVal);
-
-      const tgl1 = d1.getDate();
-      const bln1 = bulan[d1.getMonth()];
-      const thn1 = d1.getFullYear();
-
-      const tgl2 = d2.getDate();
-      const bln2 = bulan[d2.getMonth()];
-      const thn2 = d2.getFullYear();
-
-      if (bln1 === bln2 && thn1 === thn2) {
-        return `${tgl1}–${tgl2} ${bln2} ${thn2}`;
-      } else if (thn1 === thn2) {
-        return `${tgl1} ${bln1} – ${tgl2} ${bln2} ${thn2}`;
-      } else {
-        return `${tgl1} ${bln1} ${thn1} – ${tgl2} ${bln2} ${thn2}`;
-      }
-    }
-
-    function handleDateChange() {
-      loadLocalCache();
-      renderDivisionGrid();
-      syncFromCloud();
-    }
 
     // ================= AUTH PENGURUS & KETUA/WAKIL =================
     function selectRole(role) {
@@ -1351,10 +1466,20 @@
 
     function loadLocalCache() {
       const savedDivs = localStorage.getItem(`kafda_divs_${state.role}`);
-      state.divisions = savedDivs ? JSON.parse(savedDivs) : [...DEFAULT_DIVISIONS[state.role]];
+      let parsedDivs = null;
+      try {
+        parsedDivs = savedDivs ? JSON.parse(savedDivs) : null;
+      } catch (_) {
+        parsedDivs = null;
+      }
+      state.divisions = mergeDivisionsList(parsedDivs, DEFAULT_DIVISIONS[state.role]);
 
       const savedReports = localStorage.getItem(getCacheKey());
-      state.reports = savedReports ? JSON.parse(savedReports) : {};
+      try {
+        state.reports = savedReports ? JSON.parse(savedReports) : {};
+      } catch (_) {
+        state.reports = {};
+      }
     }
 
     function saveLocalCache() {
@@ -1363,6 +1488,9 @@
     }
 
     async function loadDashboard() {
+      if (!document.getElementById("date-start").value) {
+        setDefaultDates();
+      }
       document.getElementById("header-role-badge").textContent = state.role.toUpperCase();
       loadLocalCache();
       renderDivisionGrid();
@@ -1389,27 +1517,25 @@
         try {
           json = JSON.parse(rawText);
         } catch (parseErr) {
-          statusEl.textContent = "⚠️ Script Belum Publik";
-          statusEl.style.color = "#FECACA";
+          statusEl.textContent = "● Lokal (Cek Deploy)";
+          statusEl.style.color = "#FEF08A";
           return;
         }
 
         if (json.status === "success") {
-          if (json.divisions && json.divisions.length > 0) {
-            state.divisions = json.divisions;
-          }
-          state.reports = json.reports || {};
+          state.divisions = mergeDivisionsList(json.divisions, state.divisions);
+          state.reports = mergeReportsMap(json.reports, state.reports);
           saveLocalCache();
           renderDivisionGrid();
           statusEl.textContent = "● Terhubung Sheet";
           statusEl.style.color = "#BBF7D0";
         } else {
-          statusEl.textContent = "⚠️ Error Script";
-          statusEl.style.color = "#FECACA";
+          statusEl.textContent = "● Lokal (Cek Script)";
+          statusEl.style.color = "#FEF08A";
         }
       } catch (err) {
-        statusEl.textContent = "⚠️ Gagal Koneksi";
-        statusEl.style.color = "#FECACA";
+        statusEl.textContent = "● Mode Lokal";
+        statusEl.style.color = "#FEF08A";
       }
     }
 
@@ -1427,7 +1553,7 @@
       let filledCount = 0;
 
       state.divisions.forEach((div) => {
-        const hasData = state.reports[div.id] && Object.keys(state.reports[div.id]).length > 0;
+        const hasData = hasMeaningfulReport(state.reports[div.id]);
         if (hasData) filledCount++;
 
         const icon = getDivisionIcon(div);
@@ -1653,6 +1779,7 @@
 
     async function saveCurrentDivision() {
       const div = state.activeDiv;
+      if (!div) return;
       let payloadData = {};
 
       if (div.type === "sekretaris") {
@@ -1698,7 +1825,7 @@
       saveLocalCache();
 
       if (!state.scriptUrl) {
-        showToast("⚠️ Tersimpan di HP saja (URL Sheet belum diisi)");
+        showToast("💾 Tersimpan aman di perangkat (Mode Lokal)");
         closeEditor();
         return;
       }
@@ -1713,24 +1840,32 @@
           periode: formatPeriodeIndo(),
           divId: div.id,
           divName: div.name,
+          divType: div.type || "standard",
           data: payloadData
         };
         const url = `${state.scriptUrl}?action=saveReport&payload=${encodeURIComponent(JSON.stringify(payloadObj))}`;
         const res = await fetch(url, { redirect: "follow" });
         const rawText = await res.text();
-        const json = JSON.parse(rawText);
+
+        let json;
+        try {
+          json = JSON.parse(rawText);
+        } catch (parseErr) {
+          showToast("💾 Tersimpan lokal (Respons Sheet bukan JSON)");
+          return;
+        }
 
         if (json.status === "success") {
-          showToast("✅ Berhasil masuk ke Google Sheet!");
+          showToast("✅ Tersimpan lokal & masuk ke Google Sheet!");
+          closeEditor();
         } else {
-          showToast("❌ Error Sheet: " + (json.message || "Gagal"));
+          showToast("💾 Tersimpan lokal (" + (json.message || "Cek handler saveReport") + ")");
         }
       } catch (e) {
-        showToast("⚠️ Gagal kirim ke Sheet");
+        showToast("💾 Tersimpan lokal (Koneksi ke Sheet terganggu)");
       } finally {
         saveBtn.disabled = false;
         saveBtn.textContent = "💾 Simpan Laporan Divisi Ini";
-        closeEditor();
       }
     }
 
@@ -1759,10 +1894,15 @@
       renderDivisionGrid();
       closeModal("modal-add-div");
       document.getElementById("new-div-name").value = "";
-      showToast("Divisi baru ditambahkan!");
+      showToast("✅ Divisi baru tersimpan!");
 
       if (state.scriptUrl) {
-        const payloadObj = { ikhwan: state.role, divName: newDiv.name };
+        const payloadObj = {
+          ikhwan: state.role,
+          divId: newDiv.id,
+          divName: newDiv.name,
+          divType: newDiv.type
+        };
         const url = `${state.scriptUrl}?action=addDivision&payload=${encodeURIComponent(JSON.stringify(payloadObj))}`;
         fetch(url, { redirect: "follow" }).catch(console.error);
       }
@@ -1782,7 +1922,7 @@
 
       state.divisions.forEach((div, idx) => {
         const d = state.reports[div.id];
-        if (!d) return;
+        if (!hasMeaningfulReport(d)) return;
 
         out += sep;
         out += `🔰 *${idx + 1}. ${div.name}*\n\n`;
