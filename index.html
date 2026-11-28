@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Laporan Pekanan BPH KAFDA 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --blue-deep: #1D4ED8;
+      --blue-primary: #2563EB;
+      --blue-bright: #0EA5E9;
+      --blue-soft: #E0F2FE;
+      --gold-primary: #F59E0B;
+      --gold-bright: #FACC15;
+      --gold-light: #FEF08A;
+      --gold-dark: #B45309;
+      --white: #FFFFFF;
+      --bg-app: #F3F8FF;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --border-color: #DBEAFE;
+      --success: #10B981;
+      --danger: #EF4444;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-sm: 0 3px 10px rgba(37, 99, 235, 0.07);
+      --shadow-md: 0 10px 26px rgba(37, 99, 235, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(135deg, #DBEAFE 0%, #EFF6FF 50%, #FEF9C3 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 540px;
+      min-width: 0;
+      background: linear-gradient(180deg, #F8FBFF 0%, #EEF6FF 100%);
+      min-height: 100vh;
+      position: relative;
+      box-shadow: 0 0 40px rgba(37, 99, 235, 0.12);
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 768px) {
+      .app-shell {
+        max-width: 680px;
+        margin: 20px auto;
+        min-height: calc(100vh - 40px);
+        border-radius: 24px;
+        overflow: hidden;
+      }
+    }
+
+    /* ================= SPLASH & LOGIN SCREEN ================= */
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: linear-gradient(155deg, #0284C7 0%, #2563EB 52%, #38BDF8 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 18px 0 26px;
+      color: var(--white);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    #login-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.03);
+    }
+
+    /* ================= MINIMAL PROGRESS BAR LOADING ================= */
+    #loading-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 110;
+      background: linear-gradient(160deg, #F0F9FF 0%, #E0F2FE 55%, #FEF9C3 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    #loading-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .loader-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--blue-deep);
+      margin-bottom: 6px;
+    }
+
+    .loader-step {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      min-height: 20px;
+    }
+
+    .loader-bar-track {
+      width: 240px;
+      height: 8px;
+      background: rgba(37, 99, 235, 0.14);
+      border-radius: 99px;
+      overflow: hidden;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    .loader-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563EB 0%, #0EA5E9 55%, #FACC15 100%);
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+
+    .ornament-circle {
+      position: fixed;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(254, 240, 138, 0.25) 0%, rgba(255, 255, 255, 0) 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .ornament-1 { width: 380px; height: 380px; top: -110px; right: -100px; }
+    .ornament-2 { width: 320px; height: 320px; bottom: -90px; left: -90px; }
+
+    #login-screen > *:not(.ornament-circle) {
+      position: relative;
+      z-index: 1;
+    }
+
+    .welcome-badge {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(254, 240, 138, 0.8);
+      color: #FEF9C3;
+      padding: 4px 14px;
+      border-radius: 99px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2);
+      animation: fadeDown 0.7s ease forwards;
+    }
+
+    .welcome-title {
+      font-family: 'Anton', Impact, sans-serif;
+      font-size: clamp(32px, 8.8vw, 44px);
+      font-weight: 400;
+      text-align: center;
+      line-height: 1.06;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      text-shadow: 0 4px 16px rgba(15, 23, 42, 0.24);
+      padding: 0 16px;
+      margin-bottom: 5px;
+      animation: fadeDown 0.8s ease forwards;
+    }
+
+    .welcome-sub {
+      font-size: clamp(10.3px, 2.25vw, 12.8px);
+      font-style: italic;
+      font-weight: 500;
+      letter-spacing: 0.15px;
+      white-space: nowrap;
+      color: #FEF9C3;
+      text-align: center;
+      padding: 0 12px;
+      margin-bottom: 14px;
+      animation: fadeDown 0.9s ease forwards;
+    }
+
+    .login-card-wrap {
+      width: 100%;
+      padding: 0 18px;
+      display: flex;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 380px;
+      min-width: 0;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(255, 255, 255, 0.42);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+      animation: fadeUp 0.9s ease forwards;
+    }
+
+    /* ================= SEAMLESS PORTRAIT (4:5) PHOTO MARQUEE AT BOTTOM ================= */
+    .photo-marquee-wrapper {
+      width: 100%;
+      overflow: hidden;
+      padding: 2px 0 6px;
+      position: relative;
+      flex-shrink: 0;
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+    }
+
+    .photo-marquee-track {
+      display: flex;
+      gap: 9px;
+      width: max-content;
+      animation: scrollMarquee 32s linear infinite;
+    }
+
+    .photo-marquee-track:hover {
+      animation-play-state: paused;
+    }
+
+    @keyframes scrollMarquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .doc-photo-card {
+      width: 72px;
+      height: 90px;
+      flex: 0 0 72px;
+      border-radius: 11px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.18);
+      background: rgba(255, 255, 255, 0.22);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .doc-photo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    .doc-photo-fallback {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #FEF9C3;
+      text-align: center;
+      padding: 4px;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .role-selector {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .role-btn {
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--white);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .role-btn.active {
+      background: linear-gradient(135deg, #FACC15 0%, #F59E0B 100%);
+      border-color: #FEF08A;
+      color: #1E293B;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.38);
+    }
+
+    .pin-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #FEF9C3;
+      margin-bottom: 6px;
+      text-align: center;
+      letter-spacing: 0.6px;
+    }
+
+    .pin-input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--blue-deep);
+      font-size: 20px;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 8px;
+      outline: none;
+      margin-bottom: 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .pin-input:focus {
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.3);
+    }
+
+    .btn-gold {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #FACC15 0%, #F59E0B 100%);
+      color: #1E293B;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 5px 16px rgba(245, 158, 11, 0.32);
+      transition: transform 0.15s, box-shadow 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-gold:active {
+      transform: scale(0.98);
+    }
+
+    .login-error {
+      color: #FEF08A;
+      font-weight: 600;
+      font-size: 12px;
+      text-align: center;
+      margin-top: 8px;
+      min-height: 16px;
+    }
+
+    /* ================= HEADER & NAVIGATION ================= */
+    .app-header {
+      background: linear-gradient(135deg, #1D4ED8 0%, #2563EB 55%, #0EA5E9 100%);
+      color: var(--white);
+      padding: 15px 14px 16px;
+      border-bottom: 3px solid var(--gold-bright);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.18);
+      min-width: 0;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      min-width: 0;
+    }
+
+    .header-title-group {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .header-title-group h1 {
+      font-size: 18.5px;
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.25px;
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge-kafda {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .text-action-btn {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      color: var(--white);
+      padding: 6px 9px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      transition: transform 0.15s ease, background 0.2s;
+    }
+
+    .text-action-btn:active {
+      transform: scale(0.93);
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .text-action-btn.logout-btn {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: rgba(254, 202, 202, 0.55);
+      color: #FEF2F2;
+    }
+
+    /* Period Selector Bar */
+    .period-bar {
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 12px;
+      padding: 9px 10px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .period-label {
+      font-size: 11px;
+      color: #FEF9C3;
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .period-inputs {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .period-inputs input[type="date"] {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      background: var(--white);
+      border: none;
+      border-radius: 8px;
+      padding: 7px 6px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--blue-deep);
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    .content-area {
+      padding: 14px 12px;
+      flex: 1;
+      padding-bottom: 78px;
+      min-width: 0;
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding: 0 2px;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .section-heading h2 {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--blue-deep);
+      min-width: 0;
+    }
+
+    /* Grid Divisi: Jejer 3 Padat & Minimalis */
+    .division-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .div-card {
+      background: var(--white);
+      border-radius: 15px;
+      padding: 10px 6px 8px;
+      border: 1.5px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      min-width: 0;
+      overflow: hidden;
+      user-select: none;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.22s ease,
+                  border-color 0.2s ease,
+                  background 0.2s ease;
+    }
+
+    .div-card:hover {
+      border-color: var(--blue-bright);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .div-card:active,
+    .div-card.tapped {
+      transform: scale(0.91) rotate(-1.5deg);
+      border-color: var(--gold-primary);
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.35), var(--shadow-sm);
+    }
+
+    .div-card.tapped .div-icon-box {
+      animation: iconPop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes iconPop {
+      0% { transform: scale(1) rotate(0deg); }
+      45% { transform: scale(1.22) rotate(8deg); }
+      75% { transform: scale(0.95) rotate(-4deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .div-card.filled {
+      border-color: #F59E0B;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FEF9C3 100%);
+    }
+
+    .status-dot {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #CBD5E1;
+    }
+
+    .div-card.filled .status-dot {
+      background: #10B981;
+      box-shadow: 0 0 0 2px #D1FAE5;
+    }
+
+    .div-icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #E0F2FE 0%, #DBEAFE 100%);
+      color: var(--blue-primary);
+      font-size: 26px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .div-card.filled .div-icon-box {
+      background: linear-gradient(135deg, #2563EB 0%, #0EA5E9 100%);
+    }
+
+    .div-name {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.22;
+      min-height: 26px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .add-div-card {
+      border: 1.5px dashed #93C5FD;
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--blue-primary);
+    }
+
+    .add-icon-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #FEF9C3 0%, #FDE047 100%);
+      color: #854D0E;
+      font-size: 24px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+    }
+
+    /* ================= FORM EDITOR VIEW ================= */
+    .editor-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      border: 1.5px solid var(--border-color);
+      margin-bottom: 16px;
+      min-width: 0;
+    }
+
+    .editor-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1.5px solid #EFF6FF;
+      min-width: 0;
+    }
+
+    .editor-header > div {
+      min-width: 0;
+    }
+
+    .back-btn {
+      background: #EFF6FF;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--blue-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sub-block {
+      margin-bottom: 16px;
+      padding: 12px;
+      background: linear-gradient(180deg, #F8FAFC 0%, #F0F9FF 100%);
+      border-radius: var(--radius-md);
+      border: 1px solid #DBEAFE;
+      min-width: 0;
+    }
+
+    .sub-block-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--blue-deep);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-wrap: anywhere;
+    }
+
+    .dynamic-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 9px;
+      align-items: flex-start;
+      min-width: 0;
+    }
+
+    .dynamic-row > * {
+      min-width: 0;
+    }
+
+    .status-select {
+      padding: 9px 5px;
+      border-radius: 8px;
+      border: 1px solid #BFDBFE;
+      background: var(--white);
+      font-size: 13px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .text-input, .num-input, .unit-select {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid #BFDBFE;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: var(--text-main);
+      background: var(--white);
+    }
+
+    .text-input:focus, .num-input:focus {
+      outline: none;
+      border-color: var(--blue-primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .del-row-btn {
+      background: #FEE2E2;
+      color: var(--danger);
+      border: none;
+      width: 32px;
+      height: 35px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .add-row-btn {
+      background: #EFF6FF;
+      color: var(--blue-primary);
+      border: 1.5px dashed #93C5FD;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    /* Keuangan Specific */
+    .finance-group {
+      margin-bottom: 10px;
+      min-width: 0;
+    }
+    .finance-group label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      overflow-wrap: anywhere;
+    }
+    .finance-total-box {
+      background: linear-gradient(135deg, #1D4ED8 0%, #0EA5E9 100%);
+      color: #FEF9C3;
+      padding: 10px 12px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 10px;
+      overflow-wrap: anywhere;
+    }
+
+    /* Perlengkapan Row */
+    .item-grid-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 56px 72px 30px;
+      gap: 5px;
+      margin-bottom: 8px;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .item-grid-row > * {
+      min-width: 0;
+    }
+
+    /* ================= BOTTOM ACTION BAR (SUBTLE & COMPACT) ================= */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 540px;
+      background: rgba(248, 251, 255, 0.9);
+      backdrop-filter: blur(8px);
+      padding: 8px 14px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      z-index: 30;
+      box-shadow: 0 -2px 10px rgba(37, 99, 235, 0.05);
+    }
+
+    @media (min-width: 768px) {
+      .bottom-bar {
+        max-width: 680px;
+        bottom: 20px;
+        border-radius: 0 0 24px 24px;
+      }
+    }
+
+    .btn-subtle-merge {
+      width: auto;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid #BFDBFE;
+      background: #EFF6FF;
+      color: var(--blue-deep);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 11.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.18s ease, transform 0.12s ease;
+    }
+
+    .btn-subtle-merge:hover {
+      background: #DBEAFE;
+    }
+
+    .btn-subtle-merge:active {
+      transform: scale(0.97);
+    }
+
+    .btn-blue {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #2563EB 0%, #0EA5E9 100%);
+      color: var(--white);
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+    }
+
+    /* ================= MODAL PREVIEW & LEADER PIN ================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.active { display: flex; }
+
+    .modal-box {
+      background: var(--white);
+      width: 100%;
+      max-width: 500px;
+      border-radius: 20px;
+      padding: 20px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-md);
+      border: 1.5px solid var(--border-color);
+      min-width: 0;
+    }
+
+    .leader-pin-input {
+      width: 100%;
+      padding: 13px;
+      border-radius: 12px;
+      border: 2px solid var(--blue-primary);
+      background: #F0F9FF;
+      color: var(--blue-deep);
+      font-size: 22px;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 8px;
+      outline: none;
+      margin: 12px 0 6px;
+    }
+
+    .wa-preview-box {
+      background: #F8FAFC;
+      border-radius: 12px;
+      padding: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      overflow-y: auto;
+      flex: 1;
+      margin: 12px 0;
+      border: 1px solid #CBD5E1;
+      color: #0F172A;
+    }
+
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      background: linear-gradient(135deg, #1D4ED8 0%, #2563EB 100%);
+      color: #FEF9C3;
+      border: 1.5px solid #FACC15;
+      padding: 10px 20px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 200;
+      transition: transform 0.3s ease;
+      box-shadow: var(--shadow-md);
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 380px) {
+      .div-name {
+        font-size: 10px;
+      }
+      .period-inputs input[type="date"] {
+        font-size: 10px;
+        padding: 6px 4px;
+      }
+      .item-grid-row {
+        grid-template-columns: minmax(0, 1fr) 48px 64px 28px;
+        gap: 4px;
+      }
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast">Tersimpan!</div>
+
+  <!-- ================= MINIMAL PROGRESS BAR LOADING ================= -->
+  <div id="loading-overlay">
+    <div class="loader-title">BPH KAFDA 2027</div>
+    <div id="loader-step" class="loader-step">Memverifikasi akses pengurus...</div>
+    <div class="loader-bar-track">
+      <div id="loader-bar-fill" class="loader-bar-fill"></div>
+    </div>
+  </div>
+
+  <!-- ================= 1. HALAMAN AWAL (PIN & ROLE) ================= -->
+  <div id="login-screen">
+    <div class="ornament-circle ornament-1"></div>
+    <div class="ornament-circle ornament-2"></div>
+
+    <div class="welcome-badge">LAPORAN KAFDA 2027</div>
+    <h1 class="welcome-title">Ahlan wa Sahlan<br>BPH KAFDA</h1>
+    <p class="welcome-sub">Berdakwah Dengan Hati, Berperan Membangun Negeri</p>
+
+    <div class="login-card-wrap">
+      <div class="login-card">
+        <div class="role-selector">
+          <button type="button" class="role-btn active" id="btn-ikhwan" onclick="selectRole('Ikhwan')">IKHWAN</button>
+          <button type="button" class="role-btn" id="btn-akhwat" onclick="selectRole('Akhwat')">AKHWAT</button>
+        </div>
+
+        <label class="pin-label">MASUKKAN PIN PENGURUS DIVISI</label>
+        <input type="password" id="pin-input" class="pin-input" maxlength="6" inputmode="numeric" placeholder="••••••" onkeyup="if(event.key==='Enter') verifyLogin()">
+        
+        <button type="button" class="btn-gold" onclick="verifyLogin()">Masuk</button>
+        <div id="login-error" class="login-error"></div>
+      </div>
+    </div>
+
+    <!-- DERETAN 5 FOTO POTRAIT (4:5) BERGULIR OTOMATIS DI BAGIAN BAWAH -->
+    <div class="photo-marquee-wrapper">
+      <div id="photo-marquee-track" class="photo-marquee-track"></div>
+    </div>
+  </div>
+
+  <!-- ================= 2. SHELL APLIKASI UTAMA ================= -->
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-top">
+        <div class="header-title-group">
+          <h1>Laporan Pekanan <span id="header-role-badge" class="badge-kafda">IKHWAN</span></h1>
+        </div>
+        <div class="header-actions">
+          <button class="text-action-btn" onclick="syncFromCloud()">🔄 Sync</button>
+          <button class="text-action-btn logout-btn" onclick="logout()">Keluar</button>
+        </div>
+      </div>
+
+      <div class="period-bar">
+        <div class="period-label">
+          <span>📅 Rentang Tanggal Laporan</span>
+          <span id="sync-status" style="color: #FEF08A; font-weight: 700;">● Siap</span>
+        </div>
+        <div class="period-inputs">
+          <input type="date" id="date-start" onchange="handleDateChange()">
+          <span style="color: #FEF9C3; font-weight: bold; font-size: 11px;">s/d</span>
+          <input type="date" id="date-end" onchange="handleDateChange()">
+        </div>
+      </div>
+    </header>
+
+    <!-- VIEW A: DAFTAR DIVISI -->
+    <main id="view-dashboard" class="content-area">
+      <div class="section-heading">
+        <h2>Pilih Divisi Anda</h2>
+        <span id="filled-counter" style="font-size: 11.5px; color: var(--text-muted); font-weight: 700;">0 Divisi Terisi</span>
+      </div>
+
+      <div id="division-grid" class="division-grid"></div>
+    </main>
+
+    <!-- VIEW B: FORM EDITOR DIVISI -->
+    <main id="view-editor" class="content-area hidden">
+      <div class="editor-card">
+        <div class="editor-header">
+          <button class="back-btn" onclick="closeEditor()">←</button>
+          <div>
+            <div style="font-size: 11px; color: var(--gold-dark); font-weight: 800;">INPUT LAPORAN DIVISI</div>
+            <h2 id="editor-div-title" style="font-size: 15.5px; color: var(--blue-deep); overflow-wrap: anywhere;">Nama Divisi</h2>
+          </div>
+        </div>
+
+        <div id="dynamic-form-container"></div>
+      </div>
+    </main>
+
+    <!-- BOTTOM ACTION BAR -->
+    <div id="bottom-bar-dashboard" class="bottom-bar">
+      <button class="btn-subtle-merge" onclick="requestLeaderAccess()">🔒 Gabungkan & Salin Laporan Utuh</button>
+    </div>
+
+    <div id="bottom-bar-editor" class="bottom-bar hidden">
+      <button class="btn-blue" id="btn-save-div" onclick="saveCurrentDivision()">💾 Simpan Laporan Divisi Ini</button>
+    </div>
+  </div>
+
+  <!-- ================= MODAL PIN KHUSUS KETUA / WAKIL ================= -->
+  <div id="modal-leader-pin" class="modal-overlay">
+    <div class="modal-box" style="max-width: 380px; text-align: center;">
+      <div style="font-size: 28px; margin-bottom: 6px;">🛡️</div>
+      <h3 style="font-size: 16px; color: var(--blue-deep);">Akses Khusus Ketua & Wakil</h3>
+      <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+        Masukkan PIN Ketua/Wakil KAFDA untuk menggabungkan seluruh laporan divisi dan menyalin format WhatsApp.
+      </p>
+      <input type="password" id="leader-pin-input" class="leader-pin-input" maxlength="6" inputmode="numeric" placeholder="••••••" onkeyup="if(event.key==='Enter') verifyLeaderPin()">
+      <div id="leader-pin-error" style="color: var(--danger); font-size: 12px; min-height: 18px; margin-bottom: 10px;"></div>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn-blue" style="background:#94A3B8; box-shadow:none;" onclick="closeModal('modal-leader-pin')">Batal</button>
+        <button class="btn-gold" onclick="verifyLeaderPin()">Buka Rekap Utuh</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL PREVIEW WHATSAPP ================= -->
+  <div id="modal-preview" class="modal-overlay">
+    <div class="modal-box">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="font-size: 16px; color: var(--blue-deep);">Preview Laporan WhatsApp</h3>
+        <button onclick="closeModal('modal-preview')" style="border:none; background:none; font-size:20px; cursor:pointer; color:var(--text-muted);">✕</button>
+      </div>
+      <div id="wa-preview-text" class="wa-preview-box"></div>
+      <div style="display: flex; gap: 10px;">
+        <button class="btn-gold" onclick="copyWhatsAppText()">📑 Salin Teks WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL TAMBAH DIVISI ================= -->
+  <div id="modal-add-div" class="modal-overlay">
+    <div class="modal-box" style="max-width: 380px;">
+      <h3 style="font-size: 16px; color: var(--blue-deep); margin-bottom: 12px;">Tambah Divisi Baru</h3>
+      <input type="text" id="new-div-name" class="text-input" placeholder="Contoh: DIVISI HUMAS / ACARA" style="margin-bottom: 14px;">
+      <div style="display: flex; gap: 8px;">
+        <button class="btn-blue" style="background:#94A3B8; box-shadow:none;" onclick="closeModal('modal-add-div')">Batal</button>
+        <button class="btn-gold" onclick="submitNewDivision()">Tambahkan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw9ZWhkbQ2eSmXz4qvSGSQuyHAnRcr0cW3ymcOXVIUq07MIeir1MK9l-8qlOe3W49c0/exec"; 
+    
+    // PIN Pengurus Divisi (untuk masuk dan isi laporan divisi)
+    const ACCESS_PIN = "271126";
+
+    // PIN Khusus Ketua / Wakil (untuk menggabungkan & menyalin laporan utuh WA)
+    const LEADER_PIN = "202701";
+
+    // Daftar 5 foto dokumentasi (foto1.jpg s/d foto5.jpg)
+    const DOC_PHOTOS = [
+      "foto1.jpg", "foto2.jpg", "foto3.jpg", "foto4.jpg", "foto5.jpg"
+    ];
+
+    let state = {
+      role: localStorage.getItem("kafda_role") || "Ikhwan",
+      scriptUrl: DEFAULT_SCRIPT_URL,
+      divisions: [],
+      reports: {},
+      activeDiv: null
+    };
+
+    const DEFAULT_DIVISIONS = {
+      Akhwat: [
+        { id: "sekretaris", name: "SEKRETARIS", type: "sekretaris", order: 1 },
+        { id: "bendahara", name: "BENDAHARA", type: "bendahara", order: 2 },
+        { id: "fundraising", name: "FUNDRAISING", type: "standard", order: 3 },
+        { id: "perlengkapan", name: "PERLENGKAPAN", type: "perlengkapan", order: 4 },
+        { id: "pubdedok", name: "PUBDEDOK", type: "standard", order: 5 },
+        { id: "pelatihan", name: "PELATIHAN", type: "standard", order: 6 }
+      ],
+      Ikhwan: [
+        { id: "sekretaris", name: "SEKRETARIS", type: "sekretaris", order: 1 },
+        { id: "bendahara", name: "BENDAHARA", type: "bendahara", order: 2 },
+        { id: "fundraising", name: "FUNDRAISING", type: "standard", order: 3 },
+        { id: "perlengkapan", name: "PERLENGKAPAN", type: "perlengkapan", order: 4 },
+        { id: "pubdedok", name: "PUBDEDOK", type: "standard", order: 5 },
+        { id: "pelatihan", name: "PELATIHAN", type: "standard", order: 6 },
+        { id: "kewirausahaan", name: "KEWIRAUSAHAAN", type: "kewirausahaan", order: 7 }
+      ]
+    };
+
+    function initPhotoMarquee() {
+      const track = document.getElementById("photo-marquee-track");
+      if (!track) return;
+      const loopList = [...DOC_PHOTOS, ...DOC_PHOTOS];
+      track.innerHTML = loopList.map((src, i) => {
+        const num = (i % DOC_PHOTOS.length) + 1;
+        return `
+          <div class="doc-photo-card">
+            <img src="${src}" alt="Dokumentasi KAFDA ${num}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <span class="doc-photo-fallback" style="display:none;">📷 Foto ${num}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function getDivisionIcon(div) {
+      const id = (div.id || "").toLowerCase();
+      const name = (div.name || "").toLowerCase();
+      if (id.includes("sekretaris") || name.includes("sekretaris")) return "📝";
+      if (id.includes("bendahara") || name.includes("bendahara")) return "💰";
+      if (id.includes("fundraising") || name.includes("fundraising")) return "🤝";
+      if (id.includes("perlengkapan") || name.includes("perlengkapan")) return "📦";
+      if (id.includes("pubdedok") || name.includes("media") || name.includes("publikasi")) return "📸";
+      if (id.includes("pelatihan") || name.includes("pelatihan")) return "🎓";
+      if (id.includes("kewirausahaan") || name.includes("wirausaha")) return "💼";
+      if (name.includes("humas")) return "📢";
+      if (name.includes("acara")) return "🗓️";
+      return "📌";
+    }
+
+    window.onload = () => {
+      initPhotoMarquee();
+      selectRole(state.role);
+      setDefaultDates();
+      if (sessionStorage.getItem("kafda_unlocked") === "true") {
+        document.getElementById("login-screen").classList.add("hidden");
+        loadDashboard();
+      }
+    };
+
+    function setDefaultDates() {
+      const today = new Date();
+      const dayOfWeek = today.getDay();
+      const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      const monday = new Date(today);
+      monday.setDate(today.getDate() + diffToMonday);
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+
+      document.getElementById("date-start").value = monday.toISOString().split("T")[0];
+      document.getElementById("date-end").value = sunday.toISOString().split("T")[0];
+    }
+
+    function formatPeriodeIndo() {
+      const startVal = document.getElementById("date-start").value;
+      const endVal = document.getElementById("date-end").value;
+      if (!startVal || !endVal) return "Periode Belum Diatur";
+
+      const bulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      const d1 = new Date(startVal);
+      const d2 = new Date(endVal);
+
+      const tgl1 = d1.getDate();
+      const bln1 = bulan[d1.getMonth()];
+      const thn1 = d1.getFullYear();
+
+      const tgl2 = d2.getDate();
+      const bln2 = bulan[d2.getMonth()];
+      const thn2 = d2.getFullYear();
+
+      if (bln1 === bln2 && thn1 === thn2) {
+        return `${tgl1}–${tgl2} ${bln2} ${thn2}`;
+      } else if (thn1 === thn2) {
+        return `${tgl1} ${bln1} – ${tgl2} ${bln2} ${thn2}`;
+      } else {
+        return `${tgl1} ${bln1} ${thn1} – ${tgl2} ${bln2} ${thn2}`;
+      }
+    }
+
+    function handleDateChange() {
+      loadLocalCache();
+      renderDivisionGrid();
+      syncFromCloud();
+    }
+
+    // ================= AUTH PENGURUS & KETUA/WAKIL =================
+    function selectRole(role) {
+      state.role = role;
+      localStorage.setItem("kafda_role", role);
+      document.getElementById("btn-ikhwan").classList.toggle("active", role === "Ikhwan");
+      document.getElementById("btn-akhwat").classList.toggle("active", role === "Akhwat");
+    }
+
+    async function verifyLogin() {
+      const pin = document.getElementById("pin-input").value.trim();
+      if (pin !== ACCESS_PIN && pin !== LEADER_PIN) {
+        document.getElementById("login-error").textContent = "PIN salah. Silakan periksa kembali PIN BPH KAFDA.";
+        return;
+      }
+
+      if (pin === LEADER_PIN) {
+        sessionStorage.setItem("kafda_leader_unlocked", "true");
+      }
+
+      document.getElementById("login-error").textContent = "";
+      sessionStorage.setItem("kafda_unlocked", "true");
+
+      const loader = document.getElementById("loading-overlay");
+      const stepText = document.getElementById("loader-step");
+      const barFill = document.getElementById("loader-bar-fill");
+
+      loader.classList.add("active");
+      document.getElementById("login-screen").classList.add("hidden");
+
+      stepText.textContent = `Membuka ruang kerja KAFDA ${state.role}...`;
+      barFill.style.width = "35%";
+
+      await new Promise(r => setTimeout(r, 350));
+      stepText.textContent = "Menghubungkan ke Google Spreadsheet...";
+      barFill.style.width = "75%";
+
+      await loadDashboard();
+
+      stepText.textContent = "Selesai!";
+      barFill.style.width = "100%";
+      await new Promise(r => setTimeout(r, 250));
+
+      loader.classList.remove("active");
+      setTimeout(() => { barFill.style.width = "0%"; }, 350);
+    }
+
+    function requestLeaderAccess() {
+      if (sessionStorage.getItem("kafda_leader_unlocked") === "true") {
+        openPreviewModal();
+        return;
+      }
+      document.getElementById("leader-pin-input").value = "";
+      document.getElementById("leader-pin-error").textContent = "";
+      document.getElementById("modal-leader-pin").classList.add("active");
+      setTimeout(() => document.getElementById("leader-pin-input").focus(), 150);
+    }
+
+    function verifyLeaderPin() {
+      const pin = document.getElementById("leader-pin-input").value.trim();
+      if (pin !== LEADER_PIN) {
+        document.getElementById("leader-pin-error").textContent = "PIN Ketua/Wakil tidak sesuai!";
+        return;
+      }
+      sessionStorage.setItem("kafda_leader_unlocked", "true");
+      closeModal("modal-leader-pin");
+      openPreviewModal();
+    }
+
+    function logout() {
+      sessionStorage.removeItem("kafda_unlocked");
+      sessionStorage.removeItem("kafda_leader_unlocked");
+      document.getElementById("pin-input").value = "";
+      document.getElementById("login-screen").classList.remove("hidden");
+    }
+
+    function getCacheKey() {
+      return `kafda_data_${state.role}_${formatPeriodeIndo()}`;
+    }
+
+    function loadLocalCache() {
+      const savedDivs = localStorage.getItem(`kafda_divs_${state.role}`);
+      state.divisions = savedDivs ? JSON.parse(savedDivs) : [...DEFAULT_DIVISIONS[state.role]];
+
+      const savedReports = localStorage.getItem(getCacheKey());
+      state.reports = savedReports ? JSON.parse(savedReports) : {};
+    }
+
+    function saveLocalCache() {
+      localStorage.setItem(`kafda_divs_${state.role}`, JSON.stringify(state.divisions));
+      localStorage.setItem(getCacheKey(), JSON.stringify(state.reports));
+    }
+
+    async function loadDashboard() {
+      document.getElementById("header-role-badge").textContent = state.role.toUpperCase();
+      loadLocalCache();
+      renderDivisionGrid();
+      await syncFromCloud();
+    }
+
+    async function syncFromCloud() {
+      const statusEl = document.getElementById("sync-status");
+      if (!state.scriptUrl) {
+        statusEl.textContent = "● Mode Lokal";
+        statusEl.style.color = "#FEF08A";
+        return;
+      }
+
+      statusEl.textContent = "⏳ Sinkronisasi...";
+      statusEl.style.color = "#FEF08A";
+
+      try {
+        const url = `${state.scriptUrl}?action=getInit&ikhwan=${encodeURIComponent(state.role)}&periode=${encodeURIComponent(formatPeriodeIndo())}&_t=${Date.now()}`;
+        const res = await fetch(url, { redirect: "follow" });
+        const rawText = await res.text();
+
+        let json;
+        try {
+          json = JSON.parse(rawText);
+        } catch (parseErr) {
+          statusEl.textContent = "⚠️ Script Belum Publik";
+          statusEl.style.color = "#FECACA";
+          return;
+        }
+
+        if (json.status === "success") {
+          if (json.divisions && json.divisions.length > 0) {
+            state.divisions = json.divisions;
+          }
+          state.reports = json.reports || {};
+          saveLocalCache();
+          renderDivisionGrid();
+          statusEl.textContent = "● Terhubung Sheet";
+          statusEl.style.color = "#BBF7D0";
+        } else {
+          statusEl.textContent = "⚠️ Error Script";
+          statusEl.style.color = "#FECACA";
+        }
+      } catch (err) {
+        statusEl.textContent = "⚠️ Gagal Koneksi";
+        statusEl.style.color = "#FECACA";
+      }
+    }
+
+    function triggerCardTap(cardEl, callback) {
+      cardEl.classList.add("tapped");
+      setTimeout(() => {
+        cardEl.classList.remove("tapped");
+        callback();
+      }, 210);
+    }
+
+    function renderDivisionGrid() {
+      const grid = document.getElementById("division-grid");
+      grid.innerHTML = "";
+      let filledCount = 0;
+
+      state.divisions.forEach((div) => {
+        const hasData = state.reports[div.id] && Object.keys(state.reports[div.id]).length > 0;
+        if (hasData) filledCount++;
+
+        const icon = getDivisionIcon(div);
+        const cleanName = div.name.replace(/^DIVISI\s+/i, "").replace(/\s*\(PUBDEDOK\)/i, "");
+
+        const card = document.createElement("div");
+        card.className = `div-card ${hasData ? "filled" : ""}`;
+        card.onclick = () => triggerCardTap(card, () => openEditor(div));
+        card.innerHTML = `
+          <span class="status-dot" title="${hasData ? "Sudah Diisi" : "Belum Diisi"}"></span>
+          <div class="div-icon-box">${icon}</div>
+          <div class="div-name">${cleanName}</div>
+        `;
+        grid.appendChild(card);
+      });
+
+      const addCard = document.createElement("div");
+      addCard.className = "div-card add-div-card";
+      addCard.onclick = () => triggerCardTap(addCard, () => {
+        document.getElementById("modal-add-div").classList.add("active");
+      });
+      addCard.innerHTML = `
+        <div class="add-icon-circle">+</div>
+        <div class="div-name" style="color:var(--blue-primary);">TAMBAH</div>
+      `;
+      grid.appendChild(addCard);
+
+      document.getElementById("filled-counter").textContent = `${filledCount} / ${state.divisions.length} Terisi`;
+    }
+
+    // ================= FORM EDITOR GENERATOR =================
+    function openEditor(div) {
+      state.activeDiv = div;
+      document.getElementById("view-dashboard").classList.add("hidden");
+      document.getElementById("bottom-bar-dashboard").classList.add("hidden");
+      document.getElementById("view-editor").classList.remove("hidden");
+      document.getElementById("bottom-bar-editor").classList.remove("hidden");
+      document.getElementById("editor-div-title").textContent = div.name;
+
+      const container = document.getElementById("dynamic-form-container");
+      const saved = state.reports[div.id] || {};
+
+      if (div.type === "sekretaris") {
+        container.innerHTML = `
+          ${buildListBlock("sec_a", "📋 A. Persuratan dan Administrasi", saved.sec_a, true)}
+          ${buildListBlock("sec_b", "📋 B. Rekap Data dan Database", saved.sec_b, true)}
+          ${buildListBlock("sec_c", "📋 C. Rapat dan Notulensi", saved.sec_c, true)}
+        `;
+      } else if (div.type === "bendahara") {
+        container.innerHTML = `
+          <div class="sub-block">
+            <div class="sub-block-title">💰 A. Pemasukan Dana Pekan Ini</div>
+            <div class="finance-group"><label>Dana Donatur (Rp)</label><input type="number" id="fin_donatur" class="num-input" value="${saved.donatur || ''}" placeholder="0" oninput="calcFinance()"></div>
+            <div class="finance-group"><label>Dana Iuran (Rp)</label><input type="number" id="fin_iuran" class="num-input" value="${saved.iuran || ''}" placeholder="0" oninput="calcFinance()"></div>
+            <div class="finance-group"><label>Dana Fundraising (Rp)</label><input type="number" id="fin_fundraising" class="num-input" value="${saved.fundraising || ''}" placeholder="0" oninput="calcFinance()"></div>
+            <div class="finance-total-box">
+              <span>Total Pemasukan Pekan Ini:</span>
+              <span id="disp_total_in">Rp0</span>
+            </div>
+          </div>
+
+          <div class="sub-block">
+            <div class="sub-block-title">💸 B. Pengeluaran Pekan Ini (Opsional)</div>
+            <div class="finance-group"><label>Total Pengeluaran (Kosongkan jika Rp0)</label><input type="number" id="fin_keluar" class="num-input" value="${saved.keluar || ''}" placeholder="0"></div>
+            <div class="finance-group"><label>Keterangan Singkat Pengeluaran (Opsional)</label><input type="text" id="fin_ket_keluar" class="text-input" value="${saved.ket_keluar || ''}" placeholder="Contoh: Cetak proposal & konsumsi rapat"></div>
+          </div>
+
+          <div class="sub-block">
+            <div class="sub-block-title">🏦 C. Rekapitulasi Saldo KAFDA & Saldo Iuran</div>
+            <div class="finance-group"><label>Saldo Uang Cash KAFDA (Rp)</label><input type="number" id="fin_cash" class="num-input" value="${saved.cash || ''}" placeholder="0" oninput="calcFinance()"></div>
+            <div class="finance-group"><label>Saldo Uang Transfer KAFDA (Rp)</label><input type="number" id="fin_transfer" class="num-input" value="${saved.transfer || ''}" placeholder="0" oninput="calcFinance()"></div>
+            <div class="finance-total-box">
+              <span>Total Saldo KAFDA (Cash + Transfer):</span>
+              <span id="disp_total_saldo">Rp0</span>
+            </div>
+            <div class="finance-group" style="margin-top:14px; padding-top:12px; border-top:1px dashed #BFDBFE;">
+              <label style="color:var(--blue-deep);">Saldo Iuran Terpisah (Rp)</label><input type="number" id="fin_saldo_iuran" class="num-input" value="${saved.saldo_iuran || ''}" placeholder="0">
+            </div>
+          </div>
+        `;
+        calcFinance();
+      } else if (div.type === "kewirausahaan") {
+        container.innerHTML = `
+          ${buildListBlock("kwu_prog", "💼 A. Progres & Kegiatan Usaha Pekan Ini", saved.kwu_prog, true)}
+          <div class="sub-block">
+            <div class="sub-block-title">💰 B. Rekapitulasi Dana Kewirausahaan (Terpisah dari Kas Bendahara)</div>
+            <div class="finance-group"><label>Pemasukan Bersih Usaha Pekan Ini (Rp)</label><input type="number" id="kwu_in" class="num-input" value="${saved.kwu_in || ''}" placeholder="0"></div>
+            <div class="finance-group"><label>Total Saldo Kas Kewirausahaan Saat Ini (Rp)</label><input type="number" id="kwu_saldo" class="num-input" value="${saved.kwu_saldo || ''}" placeholder="0"></div>
+          </div>
+          ${buildListBlock("kwu_next", "📌 C. Target Pekan Berikutnya", saved.kwu_next, false)}
+        `;
+      } else if (div.type === "perlengkapan") {
+        container.innerHTML = `
+          ${buildItemBlock("item_edu", "📚 Donasi Alat Pendidikan dan Keagamaan", saved.item_edu)}
+          ${buildItemBlock("item_cloth", "👕 Donasi Pakaian dan Kebutuhan", saved.item_cloth)}
+          ${buildItemBlock("item_food", "🍜 Donasi Konsumsi", saved.item_food)}
+          ${buildListBlock("perl_other", "📌 Kegiatan Lainnya", saved.perl_other, true)}
+          ${buildListBlock("perl_next", "📌 Target Pekan Berikutnya", saved.perl_next, false)}
+        `;
+      } else {
+        container.innerHTML = `
+          ${buildListBlock("std_done", "📌 A. Capaian & Progres Pekan Ini", saved.std_done, true)}
+          ${buildListBlock("std_next", "📌 B. Target Pekan Berikutnya", saved.std_next, false)}
+        `;
+      }
+    }
+
+    function buildListBlock(key, title, items = [], withStatus = true) {
+      const rows = (items && items.length > 0 ? items : [{ status: "✅", text: "" }]).map(item => 
+        createListRowHTML(key, item.status || "✅", item.text || "", withStatus)
+      ).join("");
+
+      return `
+        <div class="sub-block" data-list-key="${key}" data-with-status="${withStatus}">
+          <div class="sub-block-title">${title}</div>
+          <div class="rows-container" id="rows_${key}">${rows}</div>
+          <button type="button" class="add-row-btn" onclick="addListRow('${key}', ${withStatus})">+ Tambah Poin</button>
+        </div>
+      `;
+    }
+
+    function createListRowHTML(key, status, text, withStatus) {
+      const statusSelect = withStatus ? `
+        <select class="status-select">
+          <option value="✅" ${status === "✅" ? "selected" : ""}>✅</option>
+          <option value="🔄" ${status === "🔄" ? "selected" : ""}>🔄</option>
+          <option value="❌" ${status === "❌" ? "selected" : ""}>❌</option>
+        </select>
+      ` : `<span style="padding:9px 4px; font-weight:bold; color:var(--blue-primary); flex-shrink:0;">•</span>`;
+
+      return `
+        <div class="dynamic-row">
+          ${statusSelect}
+          <input type="text" class="text-input" value="${text.replace(/"/g, '&quot;')}" placeholder="Tulis poin laporan...">
+          <button type="button" class="del-row-btn" onclick="this.parentElement.remove()">✕</button>
+        </div>
+      `;
+    }
+
+    function addListRow(key, withStatus) {
+      const container = document.getElementById(`rows_${key}`);
+      container.insertAdjacentHTML("beforeend", createListRowHTML(key, "✅", "", withStatus));
+    }
+
+    function buildItemBlock(key, title, items = []) {
+      const rows = (items && items.length > 0 ? items : [{ name: "", qty: "", unit: "buah" }]).map(item =>
+        createItemRowHTML(item.name || "", item.qty || "", item.unit || "buah")
+      ).join("");
+
+      return `
+        <div class="sub-block" data-item-key="${key}">
+          <div class="sub-block-title">${title}</div>
+          <div class="rows-container" id="rows_${key}">${rows}</div>
+          <button type="button" class="add-row-btn" onclick="addItemRow('${key}')">+ Tambah Barang</button>
+        </div>
+      `;
+    }
+
+    function createItemRowHTML(name, qty, unit) {
+      const units = ["buah", "pcs", "set", "pak", "bungkus", "pasang", "dus", "karung"];
+      const options = units.map(u => `<option value="${u}" ${unit === u ? "selected" : ""}>${u}</option>`).join("");
+      return `
+        <div class="item-grid-row">
+          <input type="text" class="text-input item-name" value="${name.replace(/"/g, '&quot;')}" placeholder="Nama barang">
+          <input type="number" class="num-input item-qty" value="${qty}" placeholder="Jml">
+          <select class="unit-select item-unit">${options}</select>
+          <button type="button" class="del-row-btn" onclick="this.parentElement.remove()">✕</button>
+        </div>
+      `;
+    }
+
+    function addItemRow(key) {
+      const container = document.getElementById(`rows_${key}`);
+      container.insertAdjacentHTML("beforeend", createItemRowHTML("", "", "buah"));
+    }
+
+    function calcFinance() {
+      const donatur = Number(document.getElementById("fin_donatur")?.value || 0);
+      const iuran = Number(document.getElementById("fin_iuran")?.value || 0);
+      const fund = Number(document.getElementById("fin_fundraising")?.value || 0);
+      const cash = Number(document.getElementById("fin_cash")?.value || 0);
+      const transfer = Number(document.getElementById("fin_transfer")?.value || 0);
+
+      document.getElementById("disp_total_in").textContent = formatRupiah(donatur + iuran + fund);
+      document.getElementById("disp_total_saldo").textContent = formatRupiah(cash + transfer);
+    }
+
+    function formatRupiah(num) {
+      return "Rp" + Number(num || 0).toLocaleString("id-ID");
+    }
+
+    function collectListValues(key) {
+      const block = document.querySelector(`[data-list-key="${key}"]`);
+      if (!block) return [];
+      const withStatus = block.dataset.withStatus === "true";
+      const rows = block.querySelectorAll(".dynamic-row");
+      const result = [];
+      rows.forEach(r => {
+        const text = r.querySelector(".text-input").value.trim();
+        if (text) {
+          const status = withStatus ? r.querySelector(".status-select").value : "";
+          result.push({ status, text });
+        }
+      });
+      return result;
+    }
+
+    function collectItemValues(key) {
+      const block = document.querySelector(`[data-item-key="${key}"]`);
+      if (!block) return [];
+      const rows = block.querySelectorAll(".item-grid-row");
+      const result = [];
+      rows.forEach(r => {
+        const name = r.querySelector(".item-name").value.trim();
+        const qty = r.querySelector(".item-qty").value.trim();
+        const unit = r.querySelector(".item-unit").value;
+        if (name) {
+          result.push({ name, qty, unit });
+        }
+      });
+      return result;
+    }
+
+    async function saveCurrentDivision() {
+      const div = state.activeDiv;
+      let payloadData = {};
+
+      if (div.type === "sekretaris") {
+        payloadData = {
+          sec_a: collectListValues("sec_a"),
+          sec_b: collectListValues("sec_b"),
+          sec_c: collectListValues("sec_c")
+        };
+      } else if (div.type === "bendahara") {
+        payloadData = {
+          donatur: Number(document.getElementById("fin_donatur").value || 0),
+          iuran: Number(document.getElementById("fin_iuran").value || 0),
+          fundraising: Number(document.getElementById("fin_fundraising").value || 0),
+          keluar: Number(document.getElementById("fin_keluar").value || 0),
+          ket_keluar: document.getElementById("fin_ket_keluar").value.trim(),
+          cash: Number(document.getElementById("fin_cash").value || 0),
+          transfer: Number(document.getElementById("fin_transfer").value || 0),
+          saldo_iuran: Number(document.getElementById("fin_saldo_iuran").value || 0)
+        };
+      } else if (div.type === "kewirausahaan") {
+        payloadData = {
+          kwu_prog: collectListValues("kwu_prog"),
+          kwu_in: Number(document.getElementById("kwu_in").value || 0),
+          kwu_saldo: Number(document.getElementById("kwu_saldo").value || 0),
+          kwu_next: collectListValues("kwu_next")
+        };
+      } else if (div.type === "perlengkapan") {
+        payloadData = {
+          item_edu: collectItemValues("item_edu"),
+          item_cloth: collectItemValues("item_cloth"),
+          item_food: collectItemValues("item_food"),
+          perl_other: collectListValues("perl_other"),
+          perl_next: collectListValues("perl_next")
+        };
+      } else {
+        payloadData = {
+          std_done: collectListValues("std_done"),
+          std_next: collectListValues("std_next")
+        };
+      }
+
+      state.reports[div.id] = payloadData;
+      saveLocalCache();
+
+      if (!state.scriptUrl) {
+        showToast("⚠️ Tersimpan di HP saja (URL Sheet belum diisi)");
+        closeEditor();
+        return;
+      }
+
+      const saveBtn = document.getElementById("btn-save-div");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "⏳ Mengirim ke Google Sheet...";
+
+      try {
+        const payloadObj = {
+          ikhwan: state.role,
+          periode: formatPeriodeIndo(),
+          divId: div.id,
+          divName: div.name,
+          data: payloadData
+        };
+        const url = `${state.scriptUrl}?action=saveReport&payload=${encodeURIComponent(JSON.stringify(payloadObj))}`;
+        const res = await fetch(url, { redirect: "follow" });
+        const rawText = await res.text();
+        const json = JSON.parse(rawText);
+
+        if (json.status === "success") {
+          showToast("✅ Berhasil masuk ke Google Sheet!");
+        } else {
+          showToast("❌ Error Sheet: " + (json.message || "Gagal"));
+        }
+      } catch (e) {
+        showToast("⚠️ Gagal kirim ke Sheet");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "💾 Simpan Laporan Divisi Ini";
+        closeEditor();
+      }
+    }
+
+    function closeEditor() {
+      state.activeDiv = null;
+      document.getElementById("view-editor").classList.add("hidden");
+      document.getElementById("bottom-bar-editor").classList.add("hidden");
+      document.getElementById("view-dashboard").classList.remove("hidden");
+      document.getElementById("bottom-bar-dashboard").classList.remove("hidden");
+      renderDivisionGrid();
+    }
+
+    async function submitNewDivision() {
+      const nameInput = document.getElementById("new-div-name").value.trim();
+      if (!nameInput) return;
+
+      const newDiv = {
+        id: "custom_" + Date.now(),
+        name: nameInput.toUpperCase(),
+        type: "standard",
+        order: state.divisions.length + 1
+      };
+
+      state.divisions.push(newDiv);
+      saveLocalCache();
+      renderDivisionGrid();
+      closeModal("modal-add-div");
+      document.getElementById("new-div-name").value = "";
+      showToast("Divisi baru ditambahkan!");
+
+      if (state.scriptUrl) {
+        const payloadObj = { ikhwan: state.role, divName: newDiv.name };
+        const url = `${state.scriptUrl}?action=addDivision&payload=${encodeURIComponent(JSON.stringify(payloadObj))}`;
+        fetch(url, { redirect: "follow" }).catch(console.error);
+      }
+    }
+
+    // ================= GENERATOR TEKS WHATSAPP UTUH =================
+    function generateWhatsAppText() {
+      const roleUpper = state.role.toUpperCase();
+      const roleTitle = state.role;
+      const periode = formatPeriodeIndo();
+      const sep = "\n━━━━━━━━━━━━━━━\n\n";
+
+      let out = `📌 *UPDATE PROGRES PEKANAN KAFDA ${roleUpper} 2027*\n\n`;
+      out += `📅 *Periode: ${periode}*\n\n`;
+      out += `السلام عليكم ورحمة الله وبركاته.\n\n`;
+      out += `Berikut kami sampaikan update laporan pekanan Kafilah Dakwah (KAFDA) ${roleTitle} 2027, meliputi perkembangan setiap divisi, rekapitulasi dana, capaian program, evaluasi, serta target pekan berikutnya.\n`;
+
+      state.divisions.forEach((div, idx) => {
+        const d = state.reports[div.id];
+        if (!d) return;
+
+        out += sep;
+        out += `🔰 *${idx + 1}. ${div.name}*\n\n`;
+
+        if (div.type === "sekretaris") {
+          if (d.sec_a?.length) {
+            out += `📋 *A. Persuratan dan Administrasi*\n`;
+            d.sec_a.forEach(i => out += `- ${i.status} ${i.text}\n`);
+            out += `\n`;
+          }
+          if (d.sec_b?.length) {
+            out += `📋 *B. Rekap Data dan Database*\n`;
+            d.sec_b.forEach(i => out += `- ${i.status} ${i.text}\n`);
+            out += `\n`;
+          }
+          if (d.sec_c?.length) {
+            out += `📋 *C. Rapat dan Notulensi*\n`;
+            d.sec_c.forEach(i => out += `- ${i.status} ${i.text}\n`);
+          }
+        } else if (div.type === "bendahara") {
+          const totIn = (d.donatur || 0) + (d.iuran || 0) + (d.fundraising || 0);
+          const totSaldo = (d.cash || 0) + (d.transfer || 0);
+
+          out += `💰 *A. Pemasukan Dana Pekan Ini*\n`;
+          out += `- Dana Donatur: ${formatRupiah(d.donatur)}\n`;
+          out += `- Dana Iuran: ${formatRupiah(d.iuran)}\n`;
+          out += `- Dana Fundraising: ${formatRupiah(d.fundraising)}\n\n`;
+          out += `*Total Pemasukan Pekan Ini: ${formatRupiah(totIn)}*\n\n`;
+
+          if (d.keluar && d.keluar > 0) {
+            out += `💸 *B. Pengeluaran Pekan Ini*\n`;
+            out += `- Total Pengeluaran: ${formatRupiah(d.keluar)}${d.ket_keluar ? ` (${d.ket_keluar})` : ""}\n\n`;
+            out += `💰 *C. Rekapitulasi Saldo KAFDA*\n`;
+          } else {
+            out += `💰 *B. Rekapitulasi Saldo KAFDA*\n`;
+          }
+
+          out += `- Saldo Uang Cash: ${formatRupiah(d.cash)}\n`;
+          out += `- Saldo Uang Transfer: ${formatRupiah(d.transfer)}\n\n`;
+          out += `*Total Saldo KAFDA: ${formatRupiah(totSaldo)}*\n`;
+          out += `*Saldo Iuran (Terpisah): ${formatRupiah(d.saldo_iuran)}*\n`;
+        } else if (div.type === "kewirausahaan") {
+          if (d.kwu_prog?.length) {
+            out += `💼 *A. Progres Usaha Pekan Ini*\n`;
+            d.kwu_prog.forEach(i => out += `- ${i.status} ${i.text}\n`);
+            out += `\n`;
+          }
+          out += `💰 *B. Rekapitulasi Dana Kewirausahaan*\n`;
+          out += `- Pemasukan Pekan Ini: ${formatRupiah(d.kwu_in)}\n`;
+          out += `*Total Saldo Kewirausahaan: ${formatRupiah(d.kwu_saldo)}*\n\n`;
+          if (d.kwu_next?.length) {
+            out += `📌 *C. Target Pekan Berikutnya*\n`;
+            d.kwu_next.forEach((i, n) => out += `${n + 1}. ${i.text}\n`);
+          }
+        } else if (div.type === "perlengkapan") {
+          out += `📦 *A. Donasi dan Perlengkapan yang Telah Terlaksana*\n\n`;
+          if (d.item_edu?.length) {
+            out += `📚 *Donasi Alat Pendidikan dan Keagamaan*\n`;
+            d.item_edu.forEach(it => out += `- ✅ ${it.name}${it.qty ? ` sebanyak ${it.qty} ${it.unit}` : ""}.\n`);
+            out += `\n`;
+          }
+          if (d.item_cloth?.length) {
+            out += `👕 *Donasi Pakaian dan Kebutuhan*\n`;
+            d.item_cloth.forEach(it => out += `- ✅ ${it.name}${it.qty ? ` sebanyak ${it.qty} ${it.unit}` : ""}.\n`);
+            out += `\n`;
+          }
+          if (d.item_food?.length) {
+            out += `🍜 *Donasi Konsumsi*\n`;
+            d.item_food.forEach(it => out += `- ✅ ${it.name}${it.qty ? ` sebanyak ${it.qty} ${it.unit}` : ""}.\n`);
+            out += `\n`;
+          }
+          if (d.perl_other?.length) {
+            out += `📌 *B. Kegiatan Lainnya*\n`;
+            d.perl_other.forEach(i => out += `- ${i.status} ${i.text}\n`);
+            out += `\n`;
+          }
+          if (d.perl_next?.length) {
+            out += `📌 *C. Target Pekan Berikutnya*\n`;
+            d.perl_next.forEach((i, n) => out += `${n + 1}. ${i.text}\n`);
+          }
+        } else {
+          if (d.std_done?.length) {
+            out += `📌 *A. Capaian & Progres Pekan Ini*\n`;
+            d.std_done.forEach((i, n) => out += `${n + 1}. ${i.status} ${i.text}\n`);
+            out += `\n`;
+          }
+          if (d.std_next?.length) {
+            out += `📌 *B. Target Pekan Berikutnya*\n`;
+            d.std_next.forEach((i, n) => out += `${n + 1}. ${i.text}\n`);
+          }
+        }
+      });
+
+      out += sep;
+      out += `📝 *PENUTUP*\n\n`;
+      out += `Demikian update progres pekanan KAFDA ${roleTitle} 2027 periode ${periode} kami sampaikan. Semoga setiap progres yang telah terlaksana menjadi langkah kebaikan yang membawa kebermanfaatan, serta setiap target yang belum tercapai dapat segera dituntaskan pada pekan berikutnya.\n\n`;
+      out += `Terima kasih atas segala usaha, kerja sama, kontribusi, dan semangat seluruh pengurus serta pihak yang telah mengambil bagian dalam perjalanan KAFDA ${roleTitle} 2027.\n\n`;
+      out += `Semoga Allah SWT senantiasa memberikan kemudahan, kelancaran, kekuatan, serta keberkahan dalam setiap langkah dakwah kita.\n\n`;
+      out += `Jazakumullahu khairan katsiran.\n\n`;
+      out += `والسلام عليكم ورحمة الله وبركاته.`;
+
+      return out.trim();
+    }
+
+    function openPreviewModal() {
+      const text = generateWhatsAppText();
+      document.getElementById("wa-preview-text").textContent = text;
+      document.getElementById("modal-preview").classList.add("active");
+    }
+
+    function copyWhatsAppText() {
+      const text = document.getElementById("wa-preview-text").textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        showToast("✅ Laporan berhasil disalin ke Clipboard!");
+        closeModal("modal-preview");
+      });
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("active");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 3000);
+    }
+  </script>
+</body>
+</html>
